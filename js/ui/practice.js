@@ -44,8 +44,9 @@ export function renderPractice(root, ctx) {
       : q.type === 'name' ? `<div class="tapete"><div class="ejemplo-fila">${cardsHTML(q.cards)}</div></div>` : '';
     const good = chosen === q.answer;
     return `
+      <div class="avance" aria-hidden="true"><span style="--v:${(index + (answered ? 1 : 0)) / round.length};--antes:${(index + (answered ? 0 : -1)) / round.length}"></span></div>
       <p class="progreso">Pregunta ${index + 1} de ${round.length}. Aciertos: ${score}</p>
-      <article class="pregunta ${answered ? '' : 'aparece'}">
+      <article class="pregunta ${answered ? '' : 'entra-lado'}">
         <h2>${esc(q.text)}</h2>
         ${table}
         <div class="respuestas">${q.options.map((o, i) => {

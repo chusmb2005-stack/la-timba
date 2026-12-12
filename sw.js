@@ -1,5 +1,5 @@
 // Guarda toda la app para que funcione sin internet. Subir VERSION al cambiar archivos.
-const VERSION = 'latimba-v2';
+const VERSION = 'latimba-v3';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'css/tokens.css', 'css/app.css', 'css/mesa.css', 'css/guia.css',

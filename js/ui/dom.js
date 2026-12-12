@@ -36,10 +36,28 @@ export function sheet(title, html, { onClose } = {}) {
     const r = el.getBoundingClientRect();
     // Solo cierra un toque fuera de la hoja, no en sus márgenes.
     const outside = e.target === el && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
-    if (outside || e.target.closest('[data-close]')) el.close();
+    if (outside || e.target.closest('[data-close]')) dismiss(el);
   });
   el.showModal();
   return { el, body: el.querySelector('.hoja-cuerpo'), close: () => el.open && el.close() };
+}
+
+function dismiss(el) {
+  if (reduced() || el.classList.contains('cerrando')) return el.close();
+  el.classList.add('cerrando');
+  el.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(48px)', opacity: 0 }], { duration: 180, easing: 'ease-in', fill: 'forwards' })
+    .finished.then(() => el.open && el.close());
+}
+
+/** Aviso fijo con un botón. */
+export function notice(message, label, action) {
+  if ($('.novedad')) return;
+  const box = document.createElement('div');
+  box.className = 'novedad';
+  box.setAttribute('role', 'status');
+  box.innerHTML = `<span>${esc(message)}</span><button type="button" class="boton oro">${esc(label)}</button>`;
+  $('button', box).addEventListener('click', action);
+  document.body.append(box);
 }
 
 export const closeSheets = () => $$('dialog').forEach((d) => d.close());

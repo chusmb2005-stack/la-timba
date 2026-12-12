@@ -1,12 +1,12 @@
 // Arranque, navegación entre pantallas, guardado y reloj de ciegas.
-import { $, closeSheets, toast, transition } from './ui/dom.js';
+import { $, closeSheets, notice, toast, transition } from './ui/dom.js';
 import { cardHTML, chipHTML } from './ui/art.js';
 import { play, setMuted, unlockAudio, vibrate } from './ui/fx.js';
 import { renderRules } from './ui/rules.js';
 import { renderGuide } from './ui/guide.js';
 import { renderPractice } from './ui/practice.js';
 import { renderHistory } from './ui/history.js';
-import { tabBar } from './ui/nav.js';
+import { tabBar, tabIndex } from './ui/nav.js';
 import { renderSetup } from './ui/setup.js';
 import { renderTable } from './ui/table.js';
 import { KEY, UNDO_LIMIT, load, save } from './core/storage.js';
@@ -46,8 +46,15 @@ const screens = {
   history: renderHistory,
 };
 
+let screen = '';
+
 function go(name, options) {
   closeSheets();
+  // La pantalla entra por el lado hacia el que se avanza.
+  const from = tabIndex(screen);
+  const to = tabIndex(name);
+  document.documentElement.dataset.dir = from >= 0 && to >= 0 ? (to > from ? 'sigue' : 'vuelve') : '';
+  screen = name;
   transition(() => {
     cleanup?.();
     cleanup = screens[name](root, ctx, options) || null;
@@ -170,5 +177,10 @@ const playing = data.game?.hand && data.game.hand.phase !== 'done';
 go(playing ? 'table' : 'guide');
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+  // Si ya había una versión guardada y llega otra, se avisa en vez de recargar sola.
+  const hadVersion = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadVersion) notice('Hay una versión nueva', 'Actualizar', () => location.reload());
+  });
+  navigator.serviceWorker.register('./sw.js').then((r) => r.update()).catch(() => {});
 }

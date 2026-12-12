@@ -1,5 +1,5 @@
 // La chuleta: lo que se consulta en mitad de una partida, en el móvil de cada uno.
-import { $, esc, sheet, toast } from './dom.js';
+import { $, $$, esc, sheet, toast } from './dom.js';
 import { cardsHTML, icons } from './art.js';
 import { createPicker, repaint } from './picker.js';
 import { term } from './terms.js';
@@ -40,6 +40,13 @@ function openMyHand() {
       <div class="resultado-mio" role="status">${result}</div>
       <button type="button" class="boton secundario" data-clear>Borrar y empezar otra mano</button>
       ${picker.complete ? '' : picker.selectorHTML()}`;
+    // Las cartas que forman tu jugada se levantan.
+    if (hand?.best) {
+      $$('.hueco', body).forEach((slot) => {
+        const card = [...hole, ...board][slot.dataset.slot];
+        slot.classList.toggle('usada', hand.best.includes(card));
+      });
+    }
   }
 
   body.addEventListener('click', (e) => {
@@ -53,7 +60,7 @@ function openMyHand() {
 }
 
 async function share() {
-  const url = location.href.split('#')[0];
+  const url = location.href.split(/[?#]/)[0];
   try {
     if (navigator.share) await navigator.share({ title: 'La Timba', text: 'La chuleta para la partida', url });
     else {
@@ -65,55 +72,55 @@ async function share() {
   }
 }
 
+const SECTIONS = {
+  manos: ['Manos', () => `<ol class="ranking">${RANKING.map(([name, cards, why], i) => `
+    <li style="--i:${i}"><details><summary><strong>${name}</strong><span class="mini">${cardsHTML(cards)}</span></summary><p>${why}</p></details></li>`).join('')}</ol>
+    <p class="ayuda">De la mejor a la peor. Toca una para ver la explicación.</p>`],
+  ronda: ['Ronda', () => `<ol class="linea">${[
+    ['Ciegas', `Los dos a la izquierda del ${term('boton', 'botón')} ponen la ${term('ciegapequena', 'pequeña')} y la ${term('ciegagrande', 'grande')}.`],
+    [term('preflop', 'Preflop'), 'Dos cartas a cada uno. Empieza el de la izquierda de la ciega grande.'],
+    [term('flop', 'Flop'), 'Se quema una y salen tres. Desde aquí empieza el primero a la izquierda del botón.'],
+    [term('turn', 'Turn'), 'Se quema una y sale la cuarta.'],
+    [term('river', 'River'), 'Se quema una y sale la quinta.'],
+    [term('showdown', 'Showdown'), 'Se enseñan las cartas y gana la mejor jugada.'],
+  ].map(([title, text], i) => `<li style="--i:${i}"><strong>${title}</strong><p>${text}</p></li>`).join('')}</ol>`],
+  turno: ['Tu turno', () => `<dl class="opciones">${[
+    ['Si nadie ha apostado', `${term('pasar', 'Pasar')} o ${term('apostar', 'apostar')}`],
+    ['Si han apostado', `${term('retirarse', 'Retirarte')}, ${term('igualar', 'igualar')} o ${term('subir', 'subir')}`],
+    ['En cualquier momento', term('allin', 'All-in')],
+    ['Subida mínima', 'Tanto como la última apuesta o subida. Si apuestan 40, al menos hasta 80.'],
+  ].map(([q, a], i) => `<div style="--i:${i}"><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl>`],
+  dudas: ['Dudas', () => `<div class="dudas">${FAQ.map(([q, a], i) =>
+    `<details style="--i:${i}"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`],
+};
+
+// Se recuerda la sección al volver a la chuleta.
+let section = 'manos';
+
 export function renderGuide(root, ctx, { back } = {}) {
+  const ids = Object.keys(SECTIONS);
   root.innerHTML = `
     <div class="pantalla chuleta con-pestanas">
       <header class="cabecera">
         ${back ? `<button type="button" class="icono" data-back aria-label="Volver a la mesa">${icons.back}</button>` : ''}
         <h1>La Timba</h1>
-        <button type="button" class="boton secundario compartir" data-share>Compartir</button>
+        <button type="button" class="icono" data-share aria-label="Compartir el enlace">${icons.share}</button>
       </header>
       <button type="button" class="boton grande" data-mine>¿Qué tengo?</button>
-      <nav class="saltos" aria-label="Ir a">
-        ${[['manos', 'Manos'], ['ronda', 'La ronda'], ['turno', 'Tu turno'], ['dudas', 'Dudas']]
-          .map(([id, label]) => `<button type="button" class="eleccion" data-jump="${id}">${label}</button>`).join('')}
-      </nav>
-
-      <section id="manos">
-        <h2>Qué mano gana a cuál</h2>
-        <p class="ayuda">De la mejor a la peor. Toca una para ver la explicación.</p>
-        <ol class="ranking">${RANKING.map(([name, cards, why]) => `
-          <li><details><summary><strong>${name}</strong><span class="mini">${cardsHTML(cards)}</span></summary><p>${why}</p></details></li>`).join('')}</ol>
-      </section>
-
-      <section id="ronda">
-        <h2>El orden de una mano</h2>
-        <ol class="ronda">
-          <li><strong>Ciegas.</strong> Los dos a la izquierda del ${term('boton', 'botón')} ponen la ${term('ciegapequena', 'pequeña')} y la ${term('ciegagrande', 'grande')}.</li>
-          <li><strong>${term('preflop', 'Preflop')}.</strong> Dos cartas a cada uno. Empieza el de la izquierda de la ciega grande.</li>
-          <li><strong>${term('flop', 'Flop')}.</strong> Se quema una y salen tres. Desde aquí empieza el primero a la izquierda del botón.</li>
-          <li><strong>${term('turn', 'Turn')}.</strong> Se quema una y sale la cuarta.</li>
-          <li><strong>${term('river', 'River')}.</strong> Se quema una y sale la quinta.</li>
-          <li><strong>${term('showdown', 'Showdown')}.</strong> Se enseñan las cartas y gana la mejor jugada.</li>
-        </ol>
-      </section>
-
-      <section id="turno">
-        <h2>Qué puedes hacer en tu turno</h2>
-        <table class="opciones">
-          <tr><th scope="row">Si nadie ha apostado</th><td>${term('pasar', 'Pasar')} o ${term('apostar', 'apostar')}</td></tr>
-          <tr><th scope="row">Si han apostado</th><td>${term('retirarse', 'Retirarte')}, ${term('igualar', 'igualar')} o ${term('subir', 'subir')}</td></tr>
-          <tr><th scope="row">En cualquier momento</th><td>${term('allin', 'All-in')}</td></tr>
-          <tr><th scope="row">Subida mínima</th><td>Tanto como la última apuesta o subida. Si apuestan 40, al menos hasta 80.</td></tr>
-        </table>
-      </section>
-
-      <section id="dudas">
-        <h2>Dudas rápidas</h2>
-        <div class="dudas">${FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
-      </section>
+      <div class="segmentos" role="tablist" style="--n:${ids.length}">
+        <span class="pildora" aria-hidden="true"></span>
+        ${ids.map((id) => `<button type="button" role="tab" data-section="${id}">${SECTIONS[id][0]}</button>`).join('')}
+      </div>
+      <div class="contenido" role="tabpanel"></div>
     </div>
     ${tabBar('guide')}`;
+
+  const show = () => {
+    const index = ids.indexOf(section);
+    $('.segmentos', root).style.setProperty('--i', index);
+    $$('[data-section]', root).forEach((b) => b.setAttribute('aria-selected', b.dataset.section === section));
+    $('.contenido', root).innerHTML = SECTIONS[section][1]();
+  };
 
   $('.pantalla', root).addEventListener('click', (e) => {
     const t = e.target.closest('button');
@@ -121,6 +128,10 @@ export function renderGuide(root, ctx, { back } = {}) {
     if (t.hasAttribute('data-mine')) openMyHand();
     else if (t.hasAttribute('data-share')) share();
     else if (t.hasAttribute('data-back')) ctx.go(back);
-    else if (t.dataset.jump) $(`#${t.dataset.jump}`, root).scrollIntoView({ behavior: 'smooth' });
+    else if (t.dataset.section && t.dataset.section !== section) {
+      section = t.dataset.section;
+      show();
+    }
   });
+  show();
 }

@@ -24,6 +24,7 @@ export const chipHTML = (tone = '') => `<span class="ficha ${tone}" aria-hidden=
 const icon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" class="trazo"><path d="${d}"/></svg>`;
 export const icons = {
   menu: icon('M4 7h16M4 12h16M4 17h16'),
+  share: icon('M12 15V4M8 7l4-4 4 4M6 11H5v9h14v-9h-1'),
   undo: icon('M9 7 4 12l5 5M4 12h10a6 6 0 0 1 6 6'),
   sound: icon('M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6'),
   mute: icon('M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6'),

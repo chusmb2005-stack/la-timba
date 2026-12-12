@@ -22,7 +22,7 @@ export function myHand(hole, board) {
   }
 
   const cards = [...mine, ...table];
-  const { name, category } = evaluate(cards);
+  const { name, category, best } = evaluate(cards);
   const next = [];
   if (table.length < 5) {
     const counts = {};
@@ -37,5 +37,5 @@ export function myHand(hole, board) {
       next.push({ name: CATEGORIES[c], outs });
     }
   }
-  return { name, category, next };
+  return { name, category, next, best };
 }

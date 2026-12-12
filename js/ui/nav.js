@@ -8,5 +8,8 @@ const TABS = [
   ['mesa', 'Mesa', icon('M12 5c5.500 0 10 3.100 10 7s-4.500 7-10 7S2 15.900 2 12s4.500-7 10-7zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z')],
 ];
 
-export const tabBar = (current) => `<nav class="pestanas-abajo" aria-label="Secciones">${TABS.map(([id, label, svg]) =>
+export const tabIndex = (id) => TABS.findIndex((t) => t[0] === id);
+
+export const tabBar = (current) => `<nav class="pestanas-abajo" aria-label="Secciones">
+  <span class="indicador" style="--i:${tabIndex(current)}" aria-hidden="true"></span>${TABS.map(([id, label, svg]) =>
   `<button type="button" data-tab-go="${id}" ${id === current ? 'aria-current="page"' : ''}>${svg}<span>${label}</span></button>`).join('')}</nav>`;

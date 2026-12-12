@@ -1,8 +1,8 @@
 // La mesa: asientos en óvalo, bote, reloj de turno y el panel de decisiones.
-import { $, $$, closeSheets, countTo, esc, sheet, toast } from './dom.js';
+import { $, $$, closeSheets, countTo, esc, reduced, sheet, toast } from './dom.js';
 import { cardHTML, chipHTML, icons } from './art.js';
-import { fly, keepAwake, play, sparkle, vibrate } from './fx.js';
-import { term } from './terms.js';
+import { confetti, fly, keepAwake, play, sparkle, vibrate } from './fx.js';
+import { GLOSSARY, term } from './terms.js';
 import { openSeats } from './seats.js';
 import { openShowdown, potName } from './showdown.js';
 import {
@@ -34,7 +34,6 @@ export function renderTable(root, ctx) {
         <button type="button" class="icono" data-action="menu" aria-label="Menú de la partida">${icons.menu}</button>
         <div class="barra-info"></div>
         <button type="button" class="icono" data-action="pause"></button>
-        <button type="button" class="icono" data-action="mute"></button>
         <button type="button" class="icono" data-action="undo" aria-label="Deshacer la última acción">${icons.undo}</button>
       </header>
       <main class="mesa">
@@ -64,6 +63,7 @@ export function renderTable(root, ctx) {
   const seatEl = (id) => seatsBox.querySelector(`[data-id="${id}"]`);
   const betEl = (id) => betsBox.querySelector(`[data-id="${id}"]`);
   const spots = {};
+  const source = () => (deck.offsetParent ? deck : potEl);
 
   const visiblePlayers = () => {
     const g = game();
@@ -161,7 +161,8 @@ export function renderTable(root, ctx) {
       else if (h.toAct === id) state = 'Le toca';
       else if (last) state = { check: 'Pasa', call: 'Iguala', raise: 'Sube' }[last.type] || '';
       el.style.setProperty('--color', p.color);
-      $('.avatar span', el).textContent = p.name.slice(0, 1).toUpperCase();
+      // Sin nombre propio se muestra el número, para no tener cinco «J».
+      $('.avatar span', el).textContent = /^Jugador (\d)$/.exec(p.name)?.[1] ?? p.name.slice(0, 1).toUpperCase();
       $('.nombre', el).textContent = p.name;
       countTo($('.fichas strong', el), p.stack);
       $('.estado', el).textContent = state;
@@ -210,10 +211,6 @@ export function renderTable(root, ctx) {
       pause.innerHTML = data.paused ? icons.play : icons.pause;
       pause.setAttribute('aria-label', data.paused ? 'Reanudar los relojes' : 'Pausar los relojes');
     }
-    const mute = $('[data-action="mute"]', screen);
-    mute.innerHTML = data.muted ? icons.mute : icons.sound;
-    mute.setAttribute('aria-label', data.muted ? 'Activar los avisos' : 'Silenciar los avisos');
-    mute.setAttribute('aria-pressed', String(data.muted));
     $('[data-action="undo"]', screen).disabled = !data.undo.length;
   }
 
@@ -283,7 +280,7 @@ export function renderTable(root, ctx) {
       </div>
       <div class="extra">
         ${button('allin', `All-in (${l.stack})`, 'secundario', `data-ask="¿Seguro? Todo dentro" ${l.canAllIn ? '' : 'disabled'}`)}
-        <p>¿Qué es ${term(l.canCheck ? 'pasar' : 'igualar', l.canCheck ? 'pasar' : 'igualar')}, ${term(l.isBet ? 'apostar' : 'subir', raiseWord.toLowerCase())} o ${term('allin', 'all-in')}?</p>
+        <button type="button" class="boton secundario" data-action="help">¿Qué significa?</button>
       </div>`;
   }
 
@@ -331,15 +328,25 @@ export function renderTable(root, ctx) {
     if (!same) {
       const order = after(g, g.positions.button).filter((p) => h.seats[p.id]);
       [0, 1].forEach((round) => order.forEach((p, i) =>
-        fly(cardHTML(null, 'carta-mini'), deck, avatar(p.id), { delay: (round * order.length + i) * 45 })));
+        fly(cardHTML(null, 'carta-mini'), source(), avatar(p.id), { delay: (round * order.length + i) * 45 })));
     }
 
     for (const id of Object.keys(h.seats)) {
       const before = same ? shownBet(prev, id) : 0;
       const now = shownBet(g, id);
       const put = h.seats[id].total - (same ? prev.hand.seats[id].total : 0);
-      if (now > before) fly(chipHTML(), avatar(id), betEl(id));
+      if (now > before) [0, 1, 2].forEach((i) => fly(chipHTML(), avatar(id), betEl(id), { delay: i * 60 }));
       else if (!now && (before || put > 0) && h.phase !== 'done') fly(chipHTML(), before ? betEl(id) : avatar(id), potEl);
+    }
+
+    // Quien se retira tira sus dos cartas al centro.
+    if (same) {
+      for (const [id, s] of Object.entries(h.seats)) {
+        if (s.folded && !prev.hand.seats[id].folded) {
+          [0, 1].forEach((i) => fly(cardHTML(null, 'carta-mini'), avatar(id), source(), { delay: i * 70 }));
+        }
+      }
+      if (potTotal(g) > potTotal(prev) && h.phase !== 'done') pop(potEl, 1.16);
     }
 
     const had = same ? BOARD[prev.hand.street] : 0;
@@ -347,7 +354,7 @@ export function renderTable(root, ctx) {
       if (i < had || i >= BOARD[h.street]) return;
       const card = slot.firstElementChild;
       card.style.opacity = 0;
-      fly(card.outerHTML.replace(' style="opacity: 0;"', ''), deck, slot, { delay: (i - had) * 110, flip: true })
+      fly(card.outerHTML.replace(' style="opacity: 0;"', ''), source(), slot, { delay: (i - had) * 140, flip: true, duration: 560 })
         .then(() => { card.style.opacity = ''; });
     });
 
@@ -357,7 +364,23 @@ export function renderTable(root, ctx) {
         Promise.all(flights).then(() => sparkle(avatar(id)));
       }
       vibrate([20, 40, 20]);
+      if (winnerOfGame(g)) setTimeout(() => confetti(avatar(winnerOfGame(g).id)), 700);
     }
+  }
+
+  /** Latido breve para llamar la atención sobre algo que ha cambiado. */
+  function pop(el, scale) {
+    if (!el || reduced()) return;
+    el.animate([{ transform: 'scale(1)' }, { transform: `scale(${scale})` }, { transform: 'scale(1)' }], { duration: 360, easing: 'ease-out' });
+  }
+
+  /** Lo que cambia en el panel entra desde abajo. */
+  function slideIn(elements) {
+    if (reduced()) return;
+    [...elements].forEach((el, i) => el.animate(
+      [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }],
+      { duration: 280, delay: i * 45, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' },
+    ));
   }
 
   function render(prev) {
@@ -372,6 +395,7 @@ export function renderTable(root, ctx) {
     if (prev) {
       animate(prev);
       if (newTurn) play('turn');
+      if (newTurn || g.hand?.phase !== prev.hand?.phase || g.hand?.awaiting !== prev.hand?.awaiting) slideIn(panel.children);
       const pause = g.options.pauseSeconds;
       if (pause && g.hand?.phase === 'done' && prev.hand?.phase !== 'done' && !winnerOfGame(g)) {
         countdown = { left: pause * 1000, last: performance.now() };
@@ -448,11 +472,17 @@ export function renderTable(root, ctx) {
     paint();
   }
 
+  function openHelp() {
+    sheet('Tus opciones', `<dl class="opciones">${['retirarse', 'pasar', 'igualar', 'apostar', 'subir', 'allin']
+      .map((key) => `<div><dt>${GLOSSARY[key][0]}</dt><dd>${GLOSSARY[key][1]}</dd></div>`).join('')}</dl>`);
+  }
+
   function openMenu() {
     const g = game();
     const between = !g.hand || g.hand.phase === 'done';
     const { body, close } = sheet('Partida', `
       <button type="button" class="boton secundario" data-go="guide">Ver la chuleta</button>
+      <button type="button" class="boton secundario" data-mute aria-pressed="${data.muted}">${data.muted ? 'Activar los avisos sonoros' : 'Silenciar los avisos'}</button>
       <button type="button" class="boton secundario" data-go="history">Resumen de la partida</button>
       <button type="button" class="boton secundario" data-go="seats">Cambiar asientos, recompras o volver a la mesa</button>
       <button type="button" class="boton secundario" data-go="mesa">Salir de la mesa (se guarda)</button>
@@ -465,6 +495,7 @@ export function renderTable(root, ctx) {
       const t = e.target.closest('button');
       if (!t || !armed(t)) return;
       close();
+      if (t.hasAttribute('data-mute')) ctx.toggleMute();
       if (t.dataset.go === 'guide') ctx.go('guide', { back: 'table' });
       else if (t.dataset.go === 'history') ctx.go('history', { back: 'table' });
       else if (t.dataset.go === 'seats') seats();
@@ -505,7 +536,7 @@ export function renderTable(root, ctx) {
     else if (action === 'seats') seats();
     else if (action === 'history') ctx.go('history', { back: 'table' });
     else if (action === 'menu') openMenu();
-    else if (action === 'mute') { ctx.toggleMute(); paintBar(); }
+    else if (action === 'help') openHelp();
     else if (action === 'pause') { data.paused = !data.paused; ctx.persist(); paintBar(); }
     else if (action === 'undo') {
       if (!ctx.undo()) return;
@@ -552,6 +583,12 @@ export function renderTable(root, ctx) {
   keepAwake(true);
   turn.last = performance.now();
   render();
+  if (!reduced()) {
+    $$('.avatar', seatsBox).forEach((el, i) => el.animate(
+      [{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'none' }],
+      { duration: 420, delay: 80 + i * 55, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'backwards' },
+    ));
+  }
 
   return () => {
     clearInterval(timer);

@@ -5,35 +5,49 @@
   display: grid; grid-template-columns: repeat(4, 1fr);
   width: min(100%, 640px); margin-inline: auto;
   padding-bottom: env(safe-area-inset-bottom);
-  background: var(--panel); border-top: 2px solid var(--laton);
+  background: rgb(10 35 24 / .96); border-top: 1px solid rgb(245 239 224 / .1);
   view-transition-name: pestanas;
 }
-.pestanas-abajo button { display: grid; justify-items: center; gap: 2px; min-height: 58px; padding: var(--e2) 0; background: none; border: 0; font-size: .8rem; font-weight: 600; color: var(--marfil-tenue); }
+.pestanas-abajo button { display: grid; justify-items: center; gap: 2px; min-height: 58px; padding: var(--e2) 0; background: none; border: 0; font-size: .75rem; font-weight: 600; color: var(--marfil-tenue); transition: color var(--dur-entrada); }
 .pestanas-abajo [aria-current] { color: var(--laton-claro); }
+.pestanas-abajo svg { transition: transform var(--dur-entrada) var(--curva-rebote); }
+.pestanas-abajo [aria-current] svg { transform: translateY(-1px) scale(1.12); }
 .pestanas-abajo button:active svg { transform: scale(.85); }
+.indicador { position: absolute; top: -1px; left: calc(var(--i) * 25% + 12.5% - 14px); width: 28px; height: 3px; border-radius: 0 0 3px 3px; background: var(--laton); view-transition-name: indicador; }
 
 .cabecera h1 { flex: 1; }
-.compartir { flex: none; }
 .chuleta { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e4); align-content: start; }
 .chuleta .cabecera { margin-bottom: 0; }
 .chuleta h1 { color: var(--laton); font-weight: 900; font-size: 2rem; }
-.chuleta section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e3); padding-top: var(--e3); scroll-margin-top: var(--e2); }
-.saltos { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--e2); }
-.saltos .eleccion { justify-content: center; padding-inline: var(--e1); line-height: 1.2; }
+
+.segmentos { position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); padding: 3px; background: rgb(0 0 0 / .25); border-radius: 14px; }
+.segmentos button { position: relative; min-height: var(--toque); padding: 0; background: none; border: 0; font-weight: 600; color: var(--marfil-tenue); transition: color var(--dur-entrada); }
+.segmentos [aria-selected='true'] { color: var(--laton-claro); }
+.pildora { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / var(--n)); border-radius: 11px; background: rgb(245 239 224 / .1); transform: translateX(calc(var(--i, 0) * 100%)); transition: transform 340ms var(--curva-rebote); }
+
+.linea { display: grid; }
+.linea li { position: relative; padding: 0 0 var(--e5) var(--e6); animation: entrar-lado 320ms var(--curva-salida) both; animation-delay: calc(var(--i) * 60ms); }
+.linea li::before { content: ''; position: absolute; left: 6px; top: 7px; width: 11px; height: 11px; border-radius: 50%; background: var(--laton); }
+.linea li:not(:last-child)::after { content: ''; position: absolute; left: 11px; top: 22px; bottom: 0; width: 1px; background: rgb(212 175 55 / .4); }
+.linea p { color: var(--marfil-tenue); }
 
 .ronda { display: grid; gap: var(--e2); padding-left: 1.4em; }
 ol.ronda { list-style: decimal; }
 ul.ronda { list-style: disc; }
 .ronda li::marker { color: var(--laton); }
-.opciones { border-collapse: collapse; width: 100%; }
-.opciones th, .opciones td { text-align: left; vertical-align: top; padding: var(--e3) var(--e2) var(--e3) 0; border-bottom: 1px solid rgb(245 239 224 / .18); }
-.opciones th { font-weight: 700; width: 42%; }
-.dudas { display: grid; gap: var(--e2); }
-.dudas details { background: var(--panel); border-radius: var(--r-boton); padding: 0 var(--e3); }
-.dudas summary { min-height: var(--toque); display: flex; align-items: center; justify-content: space-between; gap: var(--e2); cursor: pointer; font-weight: 600; list-style: none; }
-.dudas summary::after { content: '+'; color: var(--laton); font-size: 1.4rem; }
-.dudas details[open] summary::after { content: '−'; }
-.dudas p { padding-bottom: var(--e3); }
+
+.opciones { display: grid; }
+.opciones > div { padding: var(--e4) 0; border-bottom: 1px solid rgb(245 239 224 / .1); animation: entrar-lado 320ms var(--curva-salida) both; animation-delay: calc(var(--i, 0) * 60ms); }
+.opciones dt { color: var(--marfil-tenue); font-size: .95rem; }
+.opciones dd { font-size: 1.15rem; }
+
+.dudas details { border-bottom: 1px solid rgb(245 239 224 / .1); animation: aparecer 300ms var(--curva-salida) both; animation-delay: calc(var(--i) * 30ms); }
+.dudas summary { min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: var(--e3); cursor: pointer; font-weight: 600; list-style: none; }
+.dudas summary::after { content: '+'; color: var(--laton); font-size: 1.5rem; transition: transform var(--dur-entrada) var(--curva-rebote); }
+.dudas details[open] summary::after { transform: rotate(45deg); }
+.dudas p { padding-bottom: var(--e4); color: var(--marfil-tenue); }
+.dudas details[open] p { animation: aparecer var(--dur-entrada) var(--curva-salida); }
+@keyframes entrar-lado { from { opacity: 0; transform: translateX(22px); } }
 
 .normas .pestanas button { font-size: .9rem; line-height: 1.2; padding-inline: 2px; }
 .consejos dt { font-weight: 700; color: var(--laton-claro); margin-top: var(--e3); }
@@ -44,7 +58,18 @@ ul.ronda { list-style: disc; }
 .resultado-mio { display: grid; gap: var(--e1); }
 .resultado-mio ul { list-style: disc; padding-left: 1.3em; }
 
-.tapete { display: grid; justify-items: center; gap: var(--e3); padding: var(--e4) var(--e2); background: var(--fieltro); border: 5px solid var(--cuero); border-radius: 18px; }
+.tapete { display: grid; justify-items: center; gap: var(--e3); padding: var(--e4) var(--e2); background: var(--fieltro); border-radius: 18px; }
+.entra-lado { animation: entrar-lado 300ms var(--curva-salida) both; }
+.entra-lado .carta { animation: repartir 360ms var(--curva-rebote) both; }
+.entra-lado .carta:nth-child(2) { animation-delay: 70ms; }
+.entra-lado .carta:nth-child(3) { animation-delay: 140ms; }
+.entra-lado .carta:nth-child(4) { animation-delay: 210ms; }
+.entra-lado .carta:nth-child(5) { animation-delay: 280ms; }
+.entra-lado .respuestas .eleccion { animation: aparecer 300ms var(--curva-salida) 200ms both; }
+@keyframes repartir { from { opacity: 0; transform: translateY(-26px) rotateY(90deg); } }
+.avance { height: 3px; background: rgb(245 239 224 / .12); border-radius: 3px; overflow: hidden; }
+.avance span { display: block; height: 100%; background: var(--laton); transform-origin: left; transform: scaleX(var(--v)); animation: avanzar 500ms var(--curva-salida); }
+@keyframes avanzar { from { transform: scaleX(max(0, var(--antes))); } }
 .tapete .carta { --ancho: min(48px, 12.5vw); }
 .manos-quiz { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--e5); }
 .manos-quiz > div { display: grid; justify-items: center; gap: var(--e1); }
@@ -55,7 +80,7 @@ ul.ronda { list-style: disc; }
 .respuestas .buena { border-color: var(--laton-claro); background: var(--fieltro-luz); }
 .respuestas .mala { border-color: var(--alerta); background: var(--burdeos); }
 .respuestas b { white-space: nowrap; }
-.explicacion { background: var(--panel); border-radius: var(--r-boton); padding: var(--e3); }
+.explicacion { border-left: 2px solid var(--laton); padding: var(--e1) 0 var(--e1) var(--e3); }
 .nota { text-align: center; font-family: var(--f-titulo); font-size: 1.6rem; }
 .nota strong { font-size: 4.5rem; color: var(--laton-claro); }
 .sacudida { animation: sacudida 340ms ease-in-out; }
@@ -77,6 +102,9 @@ ul.ronda { list-style: disc; }
 .evolucion li { display: grid; grid-template-columns: 1fr auto; align-items: baseline; }
 .evolucion output { font-weight: 700; }
 .chispa { grid-column: 1 / -1; grid-row: 2; width: 100%; height: 48px; touch-action: pan-y; cursor: crosshair; }
+.chispa polyline { transform-box: fill-box; transform-origin: bottom; animation: levantar 700ms var(--curva-salida) both; }
+@keyframes levantar { from { transform: scaleY(0); opacity: 0; } }
+.manos-jugadas li { animation: aparecer 300ms var(--curva-salida) both; }
 .chispa polyline { fill: none; stroke: var(--laton); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .chispa .base { stroke: rgb(245 239 224 / .18); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .manos-jugadas { display: grid; gap: var(--e2); }
