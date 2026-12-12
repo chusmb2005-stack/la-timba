@@ -1,0 +1,89 @@
+/* La guía: chuleta, aprender, practicar y resumen. */
+.con-pestanas { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+.pestanas-abajo {
+  position: fixed; inset: auto 0 0 0; z-index: 10;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  width: min(100%, 640px); margin-inline: auto;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--panel); border-top: 2px solid var(--laton);
+  view-transition-name: pestanas;
+}
+.pestanas-abajo button { display: grid; justify-items: center; gap: 2px; min-height: 58px; padding: var(--e2) 0; background: none; border: 0; font-size: .8rem; font-weight: 600; color: var(--marfil-tenue); }
+.pestanas-abajo [aria-current] { color: var(--laton-claro); }
+.pestanas-abajo button:active svg { transform: scale(.85); }
+
+.cabecera h1 { flex: 1; }
+.compartir { flex: none; }
+.chuleta { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e4); align-content: start; }
+.chuleta .cabecera { margin-bottom: 0; }
+.chuleta h1 { color: var(--laton); font-weight: 900; font-size: 2rem; }
+.chuleta section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e3); padding-top: var(--e3); scroll-margin-top: var(--e2); }
+.saltos { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--e2); }
+.saltos .eleccion { justify-content: center; padding-inline: var(--e1); line-height: 1.2; }
+
+.ronda { display: grid; gap: var(--e2); padding-left: 1.4em; }
+ol.ronda { list-style: decimal; }
+ul.ronda { list-style: disc; }
+.ronda li::marker { color: var(--laton); }
+.opciones { border-collapse: collapse; width: 100%; }
+.opciones th, .opciones td { text-align: left; vertical-align: top; padding: var(--e3) var(--e2) var(--e3) 0; border-bottom: 1px solid rgb(245 239 224 / .18); }
+.opciones th { font-weight: 700; width: 42%; }
+.dudas { display: grid; gap: var(--e2); }
+.dudas details { background: var(--panel); border-radius: var(--r-boton); padding: 0 var(--e3); }
+.dudas summary { min-height: var(--toque); display: flex; align-items: center; justify-content: space-between; gap: var(--e2); cursor: pointer; font-weight: 600; list-style: none; }
+.dudas summary::after { content: '+'; color: var(--laton); font-size: 1.4rem; }
+.dudas details[open] summary::after { content: '−'; }
+.dudas p { padding-bottom: var(--e3); }
+
+.normas .pestanas button { font-size: .9rem; line-height: 1.2; padding-inline: 2px; }
+.consejos dt { font-weight: 700; color: var(--laton-claro); margin-top: var(--e3); }
+.consejos dd { display: flex; align-items: center; gap: var(--e1); }
+.consejos .carta { --ancho: 38px; }
+
+.jugada { font-family: var(--f-titulo); font-size: 1.6rem; color: var(--laton-claro); }
+.resultado-mio { display: grid; gap: var(--e1); }
+.resultado-mio ul { list-style: disc; padding-left: 1.3em; }
+
+.tapete { display: grid; justify-items: center; gap: var(--e3); padding: var(--e4) var(--e2); background: var(--fieltro); border: 5px solid var(--cuero); border-radius: 18px; }
+.tapete .carta { --ancho: min(48px, 12.5vw); }
+.manos-quiz { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--e5); }
+.manos-quiz > div { display: grid; justify-items: center; gap: var(--e1); }
+.pregunta { display: grid; gap: var(--e3); }
+.progreso { color: var(--marfil-tenue); }
+.respuestas { display: grid; gap: var(--e2); }
+.respuestas .eleccion { justify-content: space-between; text-align: left; line-height: 1.25; }
+.respuestas .buena { border-color: var(--laton-claro); background: var(--fieltro-luz); }
+.respuestas .mala { border-color: var(--alerta); background: var(--burdeos); }
+.respuestas b { white-space: nowrap; }
+.explicacion { background: var(--panel); border-radius: var(--r-boton); padding: var(--e3); }
+.nota { text-align: center; font-family: var(--f-titulo); font-size: 1.6rem; }
+.nota strong { font-size: 4.5rem; color: var(--laton-claro); }
+.sacudida { animation: sacudida 340ms ease-in-out; }
+@keyframes sacudida { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+.confeti { width: 8px; height: 12px; margin: -6px -4px; border-radius: 2px; }
+
+.historial { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e5); align-content: start; }
+.historial .cabecera { margin-bottom: 0; }
+.historial section { display: grid; gap: var(--e3); }
+.barras { display: grid; gap: var(--e3); }
+.barras li { display: grid; grid-template-columns: 1fr auto; column-gap: var(--e3); }
+.quien { display: flex; align-items: center; gap: var(--e2); font-weight: 600; }
+.carril { grid-column: 1 / -1; height: 12px; }
+.barra-valor { display: block; height: 100%; background: var(--laton); border-radius: 0 4px 4px 0; transform-origin: left; transform: scaleX(var(--v)); animation: crecer 600ms var(--curva-salida) both; animation-delay: calc(var(--i) * 60ms); }
+@keyframes crecer { from { transform: scaleX(0); } }
+.detalle { grid-column: 1 / -1; font-size: .9rem; color: var(--marfil-tenue); }
+.barras li:hover .detalle, .barras li:focus .detalle { color: var(--marfil); }
+.evolucion { display: grid; gap: var(--e3); }
+.evolucion li { display: grid; grid-template-columns: 1fr auto; align-items: baseline; }
+.evolucion output { font-weight: 700; }
+.chispa { grid-column: 1 / -1; grid-row: 2; width: 100%; height: 48px; touch-action: pan-y; cursor: crosshair; }
+.chispa polyline { fill: none; stroke: var(--laton); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.chispa .base { stroke: rgb(245 239 224 / .18); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.manos-jugadas { display: grid; gap: var(--e2); }
+.manos-jugadas li { border-bottom: 1px solid rgb(245 239 224 / .14); padding-bottom: var(--e2); }
+.mano-num { display: inline-block; min-width: 4.6em; color: var(--marfil-tenue); }
+
+.asientos-lista { display: grid; gap: var(--e2); }
+.asientos-lista li { display: flex; align-items: center; gap: var(--e2); border-radius: var(--r-boton); }
+.asientos-lista li.arrastrando { background: var(--fieltro); box-shadow: var(--sombra-carta); }
+.asientos-lista .quien { flex: 1; }

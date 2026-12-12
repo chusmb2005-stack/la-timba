@@ -1,0 +1,43 @@
+@font-face { font-family: 'Playfair'; font-weight: 700; font-display: swap; src: url('../fonts/playfair-display-700.woff2') format('woff2'); }
+@font-face { font-family: 'Playfair'; font-weight: 900; font-display: swap; src: url('../fonts/playfair-display-900.woff2') format('woff2'); }
+@font-face { font-family: 'Source Sans'; font-weight: 400; font-display: swap; src: url('../fonts/source-sans-3-400.woff2') format('woff2'); }
+@font-face { font-family: 'Source Sans'; font-weight: 600; font-display: swap; src: url('../fonts/source-sans-3-600.woff2') format('woff2'); }
+@font-face { font-family: 'Source Sans'; font-weight: 700; font-display: swap; src: url('../fonts/source-sans-3-700.woff2') format('woff2'); }
+
+:root {
+  color-scheme: dark;
+
+  --noche: #0a2318;
+  --fieltro: #0f5132;
+  --fieltro-luz: #176b44;
+  --panel: #10301f;
+  --cuero: #3a2217;
+  --cuero-luz: #5a3825;
+  --laton: #d4af37;
+  --laton-claro: #f0d77a;
+  --marfil: #f5efe0;
+  --marfil-tenue: #c4cdbd;
+  --tinta: #14110d;
+  --burdeos: #8e2433;
+  --burdeos-luz: #b23a4a;
+  --rojo-carta: #b3202e;
+  --alerta: #ff9b8a;
+
+  --f-titulo: 'Playfair', Georgia, serif;
+  --f-texto: 'Source Sans', system-ui, sans-serif;
+
+  --e1: 4px; --e2: 8px; --e3: 12px; --e4: 16px; --e5: 24px; --e6: 32px; --e7: 48px;
+  --r-carta: 6px; --r-boton: 12px; --r-hoja: 22px;
+  --toque: 48px;
+
+  --sombra-carta: 0 1px 1px rgb(0 0 0 / .35), 0 6px 14px rgb(0 0 0 / .32);
+  --sombra-boton: 0 3px 0 rgb(0 0 0 / .38), 0 6px 14px rgb(0 0 0 / .22);
+  --sombra-hoja: 0 -12px 40px rgb(0 0 0 / .5);
+
+  --dur-toque: 100ms;
+  --dur-entrada: 260ms;
+  --dur-viaje: 420ms;
+  --dur-latido: 1800ms;
+  --curva-salida: cubic-bezier(.2, .7, .2, 1);
+  --curva-rebote: cubic-bezier(.3, 1.25, .5, 1);
+}
