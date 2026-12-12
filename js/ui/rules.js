@@ -94,7 +94,7 @@ const TIPS = `
     </ul>
   </article>`;
 
-const TABS = [['pasos', 'Cómo se juega'], ['turnos', 'Turnos'], ['montar', 'Montar la partida'], ['consejos', 'Consejos'], ['glosario', 'Glosario']];
+const TABS = [['pasos', 'Cómo se juega'], ['turnos', 'Turnos'], ['montar', 'Montar'], ['consejos', 'Consejos'], ['glosario', 'Glosario']];
 
 export function renderRules(root, ctx, { tab: first } = {}) {
   let tab = TABS.some(([id]) => id === first) ? first : 'pasos';
