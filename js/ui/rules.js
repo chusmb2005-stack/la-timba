@@ -1,8 +1,9 @@
-// Aprender: cómo se juega, cómo montar la partida, consejos y glosario.
+// Aprender: cómo se juega, los turnos, cómo montar la partida, consejos y glosario.
 import { $, $$, esc } from './dom.js';
 import { cardHTML, cardsHTML } from './art.js';
 import { tabBar } from './nav.js';
 import { GLOSSARY, term } from './terms.js';
+import { renderTurnos } from './turnos.js';
 
 const board = (hole, shared, shown) => `
   <figure class="ejemplo">
@@ -93,11 +94,12 @@ const TIPS = `
     </ul>
   </article>`;
 
-const TABS = [['pasos', 'Cómo se juega'], ['montar', 'Montar la partida'], ['consejos', 'Consejos'], ['glosario', 'Glosario']];
+const TABS = [['pasos', 'Cómo se juega'], ['turnos', 'Turnos'], ['montar', 'Montar'], ['consejos', 'Consejos'], ['glosario', 'Glosario']];
 
-export function renderRules(root) {
-  let tab = 'pasos';
+export function renderRules(root, ctx, { tab: first } = {}) {
+  let tab = TABS.some(([id]) => id === first) ? first : 'pasos';
   let step = 0;
+  let stop = null;
 
   root.innerHTML = `
     <div class="pantalla normas con-pestanas">
@@ -124,6 +126,7 @@ export function renderRules(root) {
           <button type="button" class="boton" data-step="1" ${step === STEPS.length - 1 ? 'disabled' : ''}>Siguiente</button>
         </nav>`;
     },
+    turnos() { stop = renderTurnos(content); },
     montar() { content.innerHTML = SETUP_GUIDE; },
     consejos() { content.innerHTML = TIPS; },
     glosario() {
@@ -146,6 +149,8 @@ export function renderRules(root) {
   };
 
   const show = () => {
+    stop?.();
+    stop = null;
     $$('[data-tab]', root).forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === tab));
     views[tab]();
   };
@@ -157,4 +162,5 @@ export function renderRules(root) {
     else if (t.dataset.step) { step += Number(t.dataset.step); show(); }
   });
   show();
+  return () => stop?.();
 }

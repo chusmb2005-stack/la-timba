@@ -83,7 +83,8 @@ const SECTIONS = {
     [term('turn', 'Turn'), 'Se quema una y sale la cuarta.'],
     [term('river', 'River'), 'Se quema una y sale la quinta.'],
     [term('showdown', 'Showdown'), 'Se enseñan las cartas y gana la mejor jugada.'],
-  ].map(([title, text], i) => `<li style="--i:${i}"><strong>${title}</strong><p>${text}</p></li>`).join('')}</ol>`],
+  ].map(([title, text], i) => `<li style="--i:${i}"><strong>${title}</strong><p>${text}</p></li>`).join('')}</ol>
+    <button type="button" class="boton secundario" data-turns>Ver cómo pasa el turno, animado</button>`],
   turno: ['Tu turno', () => `<dl class="opciones">${[
     ['Si nadie ha apostado', `${term('pasar', 'Pasar')} o ${term('apostar', 'apostar')}`],
     ['Si han apostado', `${term('retirarse', 'Retirarte')}, ${term('igualar', 'igualar')} o ${term('subir', 'subir')}`],
@@ -127,6 +128,7 @@ export function renderGuide(root, ctx, { back } = {}) {
     if (!t) return;
     if (t.hasAttribute('data-mine')) openMyHand();
     else if (t.hasAttribute('data-share')) share();
+    else if (t.hasAttribute('data-turns')) ctx.go('learn', { tab: 'turnos' });
     else if (t.hasAttribute('data-back')) ctx.go(back);
     else if (t.dataset.section && t.dataset.section !== section) {
       section = t.dataset.section;
