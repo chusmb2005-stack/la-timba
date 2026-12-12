@@ -96,6 +96,7 @@ export function renderGuide(root, ctx, { back } = {}) {
           <li><strong>${term('river', 'River')}.</strong> Se quema una y sale la quinta.</li>
           <li><strong>${term('showdown', 'Showdown')}.</strong> Se enseñan las cartas y gana la mejor jugada.</li>
         </ol>
+        <button type="button" class="boton secundario" data-turns>Ver cómo pasa el turno, animado</button>
       </section>
 
       <section id="turno">
@@ -120,6 +121,7 @@ export function renderGuide(root, ctx, { back } = {}) {
     if (!t) return;
     if (t.hasAttribute('data-mine')) openMyHand();
     else if (t.hasAttribute('data-share')) share();
+    else if (t.hasAttribute('data-turns')) ctx.go('learn', { tab: 'turnos' });
     else if (t.hasAttribute('data-back')) ctx.go(back);
     else if (t.dataset.jump) $(`#${t.dataset.jump}`, root).scrollIntoView({ behavior: 'smooth' });
   });

@@ -11,7 +11,8 @@ En el móvil, «Añadir a pantalla de inicio» la instala y después funciona si
 ## Qué tiene
 
 - **Chuleta:** ranking de manos, orden de la ronda, dudas rápidas y «¿Qué tengo?».
-- **Aprender:** cómo se juega paso a paso, montar la partida, consejos y glosario.
+- **Aprender:** cómo se juega paso a paso, turnos (mesa animada con el orden de cada ronda),
+  montar la partida, consejos y glosario.
 - **Practicar:** quiz de diez preguntas y comparador «¿qué mano gana?».
 - **Mesa:** botón y ciegas, turnos, relojes, botes laterales, recompras, cambio de
   asientos, resumen de la partida y deshacer.
